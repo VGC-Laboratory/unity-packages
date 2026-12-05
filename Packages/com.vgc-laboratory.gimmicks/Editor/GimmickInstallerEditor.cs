@@ -355,6 +355,9 @@ namespace VGC.Gimmicks
                         UpdateNoticeGUI.DrawOpenButton(updateRect, updateContent, hasUpdate ? urls : null, FitButtonStyle(updateContent, updateRect.width));
                     }
 
+                    // ===== ギミックごとの UI(IGimmickRowGUI) =====
+                    GimmickRowGUIs.Draw(setting, avatarRoot, instances);
+
                     // ===== 依存エラー表示 =====
                     if (!validDeps)
                     {

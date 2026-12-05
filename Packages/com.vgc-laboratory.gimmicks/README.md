@@ -95,6 +95,8 @@ Editor/    asmdef VGC.Gimmicks.Editor
 ├── GimmickListOrder.cs        導入 UI でのギミックの並び順を決める
 ├── IGimmickInstallCheck.cs    ギミックごとのインストール前チェック（結果の型も）
 ├── GimmickInstallChecks.cs    ↑ を型から探して呼ぶ
+├── IGimmickRowGUI.cs          導入 UI の行の中（ボタン列の下）にギミックが描く UI
+├── GimmickRowGUIs.cs          ↑ を型から探して呼ぶ
 ├── GimmickSettingsWindow.cs   設定ウィンドウ（IGimmickSettings を付けたコンポーネントだけを表示する）
 ├── IGimmickSettingsWindowGUI.cs  設定ウィンドウでのレイアウトとスクロールを、エディタが受け持つときの目印
 └── Animation/AnimatorFactory.cs  アニメーターをメモリ上で組み立てる（namespace VGC.Gimmicks.Animation）
@@ -209,6 +211,37 @@ public class EyesMovingInstallCheck : IGimmickInstallCheck
 「Android, iOS では使用できません」（`GimmickSetting` の Cross Platform Ready）は、この仕組みには移していない。
 チェックボックス 1 つで済む設定を、ギミックごとにクラスを書く形にすると手間が増えるうえ、
 クロスプラットフォーム用のプレハブへの切り替えとつながっているため。
+
+### 行の中にギミックが描く UI（0.10.0 から）
+
+導入 UI の行の中、ボタン列の下に、ギミックが自分の UI を描ける。設定ウィンドウを開かなくても選べるようにしたいもの
+（例: アニメーション上書きのプリセットの選択）に使う。
+ギミックの Editor アセンブリに、`IGimmickRowGUI` を実装したクラスを置く。**登録は要らない。**
+
+```csharp
+public class MyGimmickRowGUI : IGimmickRowGUI
+{
+    public bool Applies(GimmickSetting setting) => setting.name == "MyGimmick";
+
+    public void OnRowGUI(GimmickSetting setting, GameObject root, IReadOnlyList<GameObject> instances)
+    {
+        if (instances.Count == 0 || instances[0] == null) return;   // 入れる前は描かない
+        var so = new SerializedObject(instances[0].GetComponentInChildren<MyInstaller>());
+        EditorGUILayout.PropertyField(so.FindProperty("_preset"));
+        so.ApplyModifiedProperties();
+    }
+}
+```
+
+- **UI を置いていないギミックは、今までと同じ見た目と動きのまま。**
+- 入れる前にも、入れた後にも呼ばれる。何を描くかはギミックの側が決める（入れる前は描かない、など）。
+- レイアウトと描画で同じものを描くこと。入れた・外したかは渡された `instances` で判断し、アバターを探し直さない
+  （ボタンで入れた直後でも、その回の描画が終わるまでは前の状態で描くため）。外した直後は破棄済みのものが入ることがある。
+- 値を変えるときは Undo に記録する（`SerializedObject` を使えば記録される）。
+- 引数なしのコンストラクタが要る。インスタンスは 1 つだけ作って使い回すので、状態は持たない。
+- `OnRowGUI` が例外を投げても導入の操作は続けられる（Console に 1 回だけ出す）。
+- 使う側の Editor の asmdef に `VGC.Gimmicks.Editor` の参照を足す。0.9.0 以前でもコンパイルを通したいときは、
+  asmdef の versionDefines で `com.vgc-laboratory.gimmicks` が `0.10.0` 以上のときだけ記号を定義し、クラスを `#if` で囲む。
 
 ### 依存が無いときの文言（0.8.0 から）
 
