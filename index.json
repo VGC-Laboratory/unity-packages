@@ -417,6 +417,24 @@
           },
           "zipSHA256": "7c26e63b7c28af285c8084cface013a4a75b74453fe2275d2ede670cfd081f3d"
         },
+        "0.10.0": {
+          "name": "com.vgc-laboratory.gimmicks",
+          "displayName": "VGC Gimmicks",
+          "version": "0.10.0",
+          "unity": "2022.3",
+          "description": "VGC のギミックの共通基盤。どのギミックがあるか（GimmickSetting）、何版か（VersionSource / VersionChecker / UpdateNoticeGUI。版の一覧を読むスプレッドシートは設定できる）、プロジェクトへ入れる（GimmickInstaller / GimmickInstallerEditor。ギミックごとのインストール前チェックは IGimmickInstallCheck、行の中にギミックが描く UI は IGimmickRowGUI）、設定用のコンポーネントだけを出す設定ウィンドウ（IGimmickSettings / GimmickSettingsWindow。スクロールをエディタが受け持つときは IGimmickSettingsWindowGUI）、シーンに未保存の印を付けずにアニメーターを組み立てる AnimatorFactory。VRChat の SDK が無いプロジェクトでもコンパイルできる（SDK があるときだけ GimmickInstaller / GimmickMarker を IEditorOnly にする）。ワールド用・アバター用のどちらのプロジェクトでも使える。プラットフォーム固有の部分は com.vgc-laboratory.gimmicks-avatar（と将来の -world）にある。",
+          "author": {
+            "name": "VGC-Laboratory",
+            "url": "https://github.com/VGC-Laboratory"
+          },
+          "license": "MIT",
+          "url": "https://github.com/VGC-Laboratory/unity-packages/releases/download/gimmicks-v0.10.0/com.vgc-laboratory.gimmicks-0.10.0.zip",
+          "documentationUrl": "https://github.com/VGC-Laboratory/unity-packages/blob/main/Packages/com.vgc-laboratory.gimmicks/README.md",
+          "vpmDependencies": {
+            "com.vgc-laboratory.localization": ">=0.2.0 <1.0.0"
+          },
+          "zipSHA256": "c5a3c963675daf71c4722da85fd99d0923d30579de806dc5220608148ca9b7c2"
+        },
         "0.2.0": {
           "name": "com.vgc-laboratory.gimmicks",
           "displayName": "VGC Gimmicks",
