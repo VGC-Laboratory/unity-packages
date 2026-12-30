@@ -14,7 +14,8 @@ Runtime/
     └── LocalizedMenuLabels.cs    子孫の MA Menu Item のラベルをビルド時に差し替える
 Editor/
 ├── Gimmicks/        asmdef VGC.Gimmicks.Avatar.Editor
-│   └── SetupWindow.cs            導入ウィンドウ（メニュー: VGC/AvatarGimmick/Setup）
+│   ├── SetupWindow.cs            導入ウィンドウ（メニュー: VGC/AvatarGimmick/Setup）
+│   └── RemoveEditorOnlyComponentsPlugin.cs  役目の終わった部品を AAO の前に外す NDMF プラグイン
 └── Localization/    asmdef VGC.Localization.Avatar.Editor
     ├── LocalizationExMenuPlugin.cs      NDMF プラグイン
     └── LocalizationTableNdmfExtensions.cs  NDMF の Localizer との橋渡し
@@ -83,6 +84,19 @@ NDMF が無いワールド用プロジェクトではこのアセンブリ自体
 - **ビルドのときに NDMF のプラグインが足す物は数えられない。** 欄の中にもその旨を出している。
 - 計算はヒエラルキーが変わったときとアバターを選び直したときだけ行う（続けて変わるときは 0.5 秒おき）。
 - 文言は `MobileLimits.*`（gimmicks 0.6.2 から。表に無いときは英語で出す）。ランクと項目の名前は VRChat の表示に合わせて訳さない。
+
+## Avatar Optimizer（AAO）との併用（2.1.2 から）
+
+`GimmickMarker` や `LocalizedMenuLabels` などは `IEditorOnly` なので、アップロードされるアバターには残らない。
+ただし、VRChat の SDK が消すのは AAO より後で、AAO が見る時点ではまだ付いている。
+AAO は `IEditorOnly` でも知らない型なら「未知のコンポーネント」と警告し、その物の最適化も控える。
+
+そこで `RemoveEditorOnlyComponentsPlugin` が、Optimizing の段階の AAO の直前に、ビルド中のアバターから次を外す。
+
+- `GimmickMarker` / `GimmickInstaller` / `LocalizedMenuLabels` / `LocalizationExMenu`
+- `IGimmickSettings` を付けた設定用のコンポーネントのうち、`IEditorOnly` のもの
+
+**ギミックを作るときの注意:** 上の部品は、AAO の直前までに使い終える（Transforming までに処理する）。
 
 ## 旧フォルダの削除（legacyFolders）
 
